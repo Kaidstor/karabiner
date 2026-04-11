@@ -1,7 +1,7 @@
 import fs from "fs";
 
 import type { KarabinerRules } from "./types";
-import { createHyperSubLayers, app, browser } from "./utils";
+import { createHyperSubLayers, app, browser, open } from "./utils";
 
 // для bluetooth клавиатуры и auto ansi
 const custom = {
@@ -57,32 +57,41 @@ const rules: KarabinerRules[] = [
   },
 
   ...createHyperSubLayers({
-    j: app("Ghostty"),
     // b = "B"rowse
     b: {
-      a: browser("animedia.lol"),
+      a: browser("amd.online"),
+      p: browser("paytracker.ru"),
       y: browser("youtube.com"),
       g: browser("gitlab.rebrandy"),
       n: browser("nam-nam.ru/stolovaya-sibinformbyuro/products"),
       v: browser("http://localhost:8000/dashboard/#/"),
       m: browser("monkeytype.com/"),
-      8: browser("next.music.yandex.ru/"),
       h: browser("console.hetzner.cloud/projects/4308753/servers"),
+    },
+    l: {
+      3: browser("http://localhost:3000"),
+      v: browser("http://localhost:5173"),
     },
     // o = "Open" applications
     o: {
       1: app("1Password"),
       2: app("Ghostty"),
+      z: app("Zed"),
       g: app("ChatGPT"),
       t: app("/System/Volumes/Data/Applications/tcp-client"),
       n: app("Obsidian"),
-      c: app("Telegram"),
+      m: app("Telegram"),
       a: app("Arc"),
-      // v: app("Visual Studio Code"),
-      v: app("Cursor"),
+      d: app("Beekeeper Studio"),
+      c: app("Cursor"),
       w: app("Warp"),
     },
-
+    // o = "Open" applications
+    r: {
+      t: open(
+        "raycast://extensions/kaidstor/paytracker-payments/create-from-template",
+      ),
+    },
     // v = "moVe" which isn't "m" because we want it to be on the left hand
     // so that hjkl work like they do in vim
     v: {
