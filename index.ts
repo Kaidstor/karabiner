@@ -1,7 +1,13 @@
 import fs from "fs";
 
 import type { KarabinerRules } from "./types";
-import { createHyperSubLayers, app, browser, open } from "./utils";
+import {
+  createHyperSubLayers,
+  app,
+  browser,
+  open,
+  openWithClipboardQuery,
+} from "./utils";
 
 // для bluetooth клавиатуры и auto ansi
 const custom = {
@@ -19,6 +25,47 @@ const custom = {
 } as any;
 
 const rules: KarabinerRules[] = [
+  {
+    description: "Magic Keyboard (Max): ё -> Enter",
+    manipulators: [
+      {
+        type: "basic",
+        from: {
+          key_code: "non_us_backslash",
+          modifiers: {
+            optional: ["any"],
+          },
+        },
+        to: [{ key_code: "return_or_enter" }],
+        conditions: [
+          {
+            type: "device_if",
+            identifiers: [
+              { vendor_id: 76, product_id: 666, is_keyboard: true },
+            ],
+          },
+        ],
+      },
+      {
+        type: "basic",
+        from: {
+          key_code: "backslash",
+          modifiers: {
+            optional: ["any"],
+          },
+        },
+        to: [{ key_code: "return_or_enter" }],
+        conditions: [
+          {
+            type: "device_if",
+            identifiers: [
+              { vendor_id: 76, product_id: 666, is_keyboard: true },
+            ],
+          },
+        ],
+      },
+    ],
+  },
   {
     description: "Hyper Key (⌃⌥⇧⌘)",
     manipulators: [
@@ -60,6 +107,7 @@ const rules: KarabinerRules[] = [
     // b = "B"rowse
     b: {
       a: browser("amd.online"),
+      c: browser("https://claude.ai/settings/usage"),
       p: browser("paytracker.ru"),
       y: browser("youtube.com"),
       g: browser("gitlab.rebrandy"),
@@ -72,21 +120,30 @@ const rules: KarabinerRules[] = [
       3: browser("http://localhost:3000"),
       v: browser("http://localhost:5173"),
     },
-    // o = "Open" applications
+    // o = "Open" applicationsod
     o: {
       1: app("1Password"),
       2: app("Ghostty"),
+      3: app("/Applications/T3 Code (Alpha)"),
       z: app("Zed"),
       g: app("/System/Volumes/Data/Applications/Codex"),
-      x: app("/System/Volumes/Data/Applications/Xray Manager"),
-      t: app("/System/Volumes/Data/Applications/tcp-client"),
+      x: openWithClipboardQuery(
+        "/System/Volumes/Data/Applications/Xray Manager",
+        "xraymanager://users",
+      ),
+      t: app("/Applications/tcp-kai"),
+      s: app("/Applications/sec"),
+      k: app("/Applications/KkProxy"),
+
       n: app("Obsidian"),
       m: app("Telegram"),
       a: app("Arc"),
-      d: app("Beekeeper Studio"),
+      d: app("/Applications/sql-kai"),
       c: app("Claude"),
       w: app("Warp"),
     },
+
+    s: open("raycast-x://extensions/kaidstor/sec/search-secrets"),
     // o = "Open" applications
     r: {
       t: open(

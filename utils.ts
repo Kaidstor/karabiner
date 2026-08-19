@@ -166,6 +166,35 @@ export function open(...what: string[]): LayerCommand {
   };
 }
 
+/**
+ * Open a deep link with the current clipboard attached as a base64url `q64`
+ * param, falling back to plainly launching the app when the clipboard holds
+ * nothing that could be a search needle (empty, or prose with spaces).
+ *
+ * base64 instead of percent-encoding: macOS ships no dependable CLI encoder
+ * (python3 is a Command-Line-Tools shim, ruby is gone), and a pasted
+ * subscription URL brings its own `?`/`&` that would cut the query short.
+ */
+export function openWithClipboardQuery(
+  appPath: string,
+  deeplink: string,
+): LayerCommand {
+  const needle = `/usr/bin/pbpaste | /usr/bin/head -n 1 | /usr/bin/head -c 256`;
+  const encoded = `printf %s "$q" | /usr/bin/base64 | /usr/bin/tr -d '\\n' | /usr/bin/tr '+/' '-_'`;
+
+  return {
+    to: [
+      {
+        shell_command:
+          `q=$(${needle}); ` +
+          `case "$q" in ''|*' '*) /usr/bin/open -a '${appPath}.app' ;; ` +
+          `*) /usr/bin/open "${deeplink}?q64=$(${encoded})" ;; esac`,
+      },
+    ],
+    description: `Open ${deeplink} with the clipboard as query`,
+  };
+}
+
 const isValidURL = (url: string): undefined => {
   if (!url) {
     throw new Error("Please set a URL!");
