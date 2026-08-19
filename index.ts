@@ -46,24 +46,6 @@ const rules: KarabinerRules[] = [
           },
         ],
       },
-      {
-        type: "basic",
-        from: {
-          key_code: "backslash",
-          modifiers: {
-            optional: ["any"],
-          },
-        },
-        to: [{ key_code: "return_or_enter" }],
-        conditions: [
-          {
-            type: "device_if",
-            identifiers: [
-              { vendor_id: 76, product_id: 666, is_keyboard: true },
-            ],
-          },
-        ],
-      },
     ],
   },
   {
