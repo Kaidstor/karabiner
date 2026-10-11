@@ -168,6 +168,30 @@
               {
                 "to": [
                   {
+                    "shell_command": "osascript -e '\n    tell application \"Arc\"\n      if (count of windows) is 0 then\n        make new window\n      end if\n\n      tell front window\n        tell space \"Personal\"\n          make new tab with properties {URL:\"https://cliproxy.kai.kaidstor.ru:8317/management.html#/quota\"}\n        end tell\n        tell space \"Personal\" to focus\n      end tell\n\n      activate\n    end tell\n  '"
+                  }
+                ],
+                "description": "Open https://cliproxy.kai.kaidstor.ru:8317/management.html#/quota in Personal",
+                "type": "basic",
+                "from": {
+                  "key_code": "s",
+                  "modifiers": {
+                    "optional": [
+                      "any"
+                    ]
+                  }
+                },
+                "conditions": [
+                  {
+                    "type": "variable_if",
+                    "name": "hyper_sublayer_b",
+                    "value": 1
+                  }
+                ]
+              },
+              {
+                "to": [
+                  {
                     "shell_command": "osascript -e '\n    tell application \"Arc\"\n      if (count of windows) is 0 then\n        make new window\n      end if\n\n      tell front window\n        tell space \"Personal\"\n          make new tab with properties {URL:\"https://chat.kaidstor.ru/admin\"}\n        end tell\n        tell space \"Personal\" to focus\n      end tell\n\n      activate\n    end tell\n  '"
                   }
                 ],

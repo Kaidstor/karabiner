@@ -89,6 +89,10 @@ const rules: KarabinerRules[] = [
     // b = "B"rowse
     b: {
       a: browser("amd.online", "Personal"),
+      s: browser(
+        "https://cliproxy.kai.kaidstor.ru:8317/management.html#/quota",
+        "Personal",
+      ),
       c: browser("https://chat.kaidstor.ru/admin", "Personal"),
       p: browser("paytracker.ru", "Personal"),
       y: browser("youtube.com", "Personal"),
