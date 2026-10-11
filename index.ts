@@ -31,7 +31,7 @@ const rules: KarabinerRules[] = [
       {
         type: "basic",
         from: {
-          key_code: "non_us_backslash",
+          key_code: "backslash",
           modifiers: {
             optional: ["any"],
           },
@@ -88,40 +88,38 @@ const rules: KarabinerRules[] = [
   ...createHyperSubLayers({
     // b = "B"rowse
     b: {
-      a: browser("amd.online"),
-      c: browser("https://claude.ai/settings/usage"),
-      p: browser("paytracker.ru"),
-      y: browser("youtube.com"),
-      g: browser("gitlab.rebrandy"),
-      n: browser("nam-nam.ru/stolovaya-sibinformbyuro/products"),
-      v: browser("http://localhost:8000/dashboard/#/"),
-      m: browser("monkeytype.com/"),
-      h: browser("console.hetzner.cloud/projects/4308753/servers"),
+      a: browser("amd.online", "Personal"),
+      c: browser("https://chat.kaidstor.ru/admin", "Personal"),
+      p: browser("paytracker.ru", "Personal"),
+      y: browser("youtube.com", "Personal"),
+      g: browser("gitlab.rebrandy", "rebrandy"),
+      n: browser("nam-nam.ru/stolovaya-sibinformbyuro/products", "Personal"),
+      v: browser("http://localhost:8000/dashboard/#/", "rebrandy"),
+      h: browser("console.hetzner.cloud/projects/4308753/servers", "rebrandy"),
     },
     l: {
-      3: browser("http://localhost:3000"),
-      v: browser("http://localhost:5173"),
+      3: browser("http://localhost:3000", "rebrandy"),
+      v: browser("http://localhost:5173", "rebrandy"),
     },
     // o = "Open" applicationsod
     o: {
       1: app("1Password"),
       2: app("Ghostty"),
-      3: app("/Applications/T3 Code (Alpha)"),
+      3: app("/Applications/T3 Code (Nightly)"),
       z: app("Zed"),
-      g: app("/System/Volumes/Data/Applications/Codex"),
+      g: app("ChatGPT"),
       x: openWithClipboardQuery(
         "/System/Volumes/Data/Applications/Xray Manager",
         "xraymanager://users",
       ),
       t: app("/Applications/tcp-kai"),
       s: app("/Applications/sec"),
-      k: app("/Applications/KkProxy"),
+      k: app("/Users/kaidstor/Applications/KkProxy"),
 
       n: app("Obsidian"),
       m: app("Telegram"),
       a: app("Arc"),
       d: app("/Applications/sql-kai"),
-      c: app("Claude"),
       w: app("Warp"),
     },
 

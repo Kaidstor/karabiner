@@ -223,13 +223,24 @@ export function openWithEnv(path: string): {
   };
 }
 
+export type ArcSpace = "Later" | "Personal" | "rebrandy";
+
 /**
- * Shortcut for "open arc tab" shell command
+ * Shortcut for "open arc tab" shell command.
+ * Pass a space name to open (and focus) the tab there; omit it for the current space.
  */
-export function browser(url: string): LayerCommand {
+export function browser(url: string, space?: ArcSpace): LayerCommand {
   url = !/^\S+?:\/\//i.test(url) ? "https://" + url : url;
 
   isValidURL(url);
+
+  const tab = `make new tab with properties {URL:"${url}"}`;
+  const inWindow = space
+    ? `tell space "${space}"
+          ${tab}
+        end tell
+        tell space "${space}" to focus`
+    : tab;
 
   const script = `
     tell application "Arc"
@@ -238,7 +249,7 @@ export function browser(url: string): LayerCommand {
       end if
 
       tell front window
-        make new tab with properties {URL:"${url}"}
+        ${inWindow}
       end tell
 
       activate
@@ -251,7 +262,7 @@ export function browser(url: string): LayerCommand {
         shell_command: `osascript -e '${script}'`,
       },
     ],
-    description: `Open ${url}`,
+    description: space ? `Open ${url} in ${space}` : `Open ${url}`,
   };
 }
 

@@ -13,7 +13,7 @@
               {
                 "type": "basic",
                 "from": {
-                  "key_code": "non_us_backslash",
+                  "key_code": "backslash",
                   "modifiers": {
                     "optional": [
                       "any"
@@ -144,10 +144,10 @@
               {
                 "to": [
                   {
-                    "shell_command": "osascript -e '\n    tell application \"Arc\"\n      if (count of windows) is 0 then\n        make new window\n      end if\n\n      tell front window\n        make new tab with properties {URL:\"https://amd.online\"}\n      end tell\n\n      activate\n    end tell\n  '"
+                    "shell_command": "osascript -e '\n    tell application \"Arc\"\n      if (count of windows) is 0 then\n        make new window\n      end if\n\n      tell front window\n        tell space \"Personal\"\n          make new tab with properties {URL:\"https://amd.online\"}\n        end tell\n        tell space \"Personal\" to focus\n      end tell\n\n      activate\n    end tell\n  '"
                   }
                 ],
-                "description": "Open https://amd.online",
+                "description": "Open https://amd.online in Personal",
                 "type": "basic",
                 "from": {
                   "key_code": "a",
@@ -168,10 +168,10 @@
               {
                 "to": [
                   {
-                    "shell_command": "osascript -e '\n    tell application \"Arc\"\n      if (count of windows) is 0 then\n        make new window\n      end if\n\n      tell front window\n        make new tab with properties {URL:\"https://claude.ai/settings/usage\"}\n      end tell\n\n      activate\n    end tell\n  '"
+                    "shell_command": "osascript -e '\n    tell application \"Arc\"\n      if (count of windows) is 0 then\n        make new window\n      end if\n\n      tell front window\n        tell space \"Personal\"\n          make new tab with properties {URL:\"https://chat.kaidstor.ru/admin\"}\n        end tell\n        tell space \"Personal\" to focus\n      end tell\n\n      activate\n    end tell\n  '"
                   }
                 ],
-                "description": "Open https://claude.ai/settings/usage",
+                "description": "Open https://chat.kaidstor.ru/admin in Personal",
                 "type": "basic",
                 "from": {
                   "key_code": "c",
@@ -192,10 +192,10 @@
               {
                 "to": [
                   {
-                    "shell_command": "osascript -e '\n    tell application \"Arc\"\n      if (count of windows) is 0 then\n        make new window\n      end if\n\n      tell front window\n        make new tab with properties {URL:\"https://paytracker.ru\"}\n      end tell\n\n      activate\n    end tell\n  '"
+                    "shell_command": "osascript -e '\n    tell application \"Arc\"\n      if (count of windows) is 0 then\n        make new window\n      end if\n\n      tell front window\n        tell space \"Personal\"\n          make new tab with properties {URL:\"https://paytracker.ru\"}\n        end tell\n        tell space \"Personal\" to focus\n      end tell\n\n      activate\n    end tell\n  '"
                   }
                 ],
-                "description": "Open https://paytracker.ru",
+                "description": "Open https://paytracker.ru in Personal",
                 "type": "basic",
                 "from": {
                   "key_code": "p",
@@ -216,10 +216,10 @@
               {
                 "to": [
                   {
-                    "shell_command": "osascript -e '\n    tell application \"Arc\"\n      if (count of windows) is 0 then\n        make new window\n      end if\n\n      tell front window\n        make new tab with properties {URL:\"https://youtube.com\"}\n      end tell\n\n      activate\n    end tell\n  '"
+                    "shell_command": "osascript -e '\n    tell application \"Arc\"\n      if (count of windows) is 0 then\n        make new window\n      end if\n\n      tell front window\n        tell space \"Personal\"\n          make new tab with properties {URL:\"https://youtube.com\"}\n        end tell\n        tell space \"Personal\" to focus\n      end tell\n\n      activate\n    end tell\n  '"
                   }
                 ],
-                "description": "Open https://youtube.com",
+                "description": "Open https://youtube.com in Personal",
                 "type": "basic",
                 "from": {
                   "key_code": "y",
@@ -240,10 +240,10 @@
               {
                 "to": [
                   {
-                    "shell_command": "osascript -e '\n    tell application \"Arc\"\n      if (count of windows) is 0 then\n        make new window\n      end if\n\n      tell front window\n        make new tab with properties {URL:\"https://gitlab.rebrandy\"}\n      end tell\n\n      activate\n    end tell\n  '"
+                    "shell_command": "osascript -e '\n    tell application \"Arc\"\n      if (count of windows) is 0 then\n        make new window\n      end if\n\n      tell front window\n        tell space \"rebrandy\"\n          make new tab with properties {URL:\"https://gitlab.rebrandy\"}\n        end tell\n        tell space \"rebrandy\" to focus\n      end tell\n\n      activate\n    end tell\n  '"
                   }
                 ],
-                "description": "Open https://gitlab.rebrandy",
+                "description": "Open https://gitlab.rebrandy in rebrandy",
                 "type": "basic",
                 "from": {
                   "key_code": "g",
@@ -264,10 +264,10 @@
               {
                 "to": [
                   {
-                    "shell_command": "osascript -e '\n    tell application \"Arc\"\n      if (count of windows) is 0 then\n        make new window\n      end if\n\n      tell front window\n        make new tab with properties {URL:\"https://nam-nam.ru/stolovaya-sibinformbyuro/products\"}\n      end tell\n\n      activate\n    end tell\n  '"
+                    "shell_command": "osascript -e '\n    tell application \"Arc\"\n      if (count of windows) is 0 then\n        make new window\n      end if\n\n      tell front window\n        tell space \"Personal\"\n          make new tab with properties {URL:\"https://nam-nam.ru/stolovaya-sibinformbyuro/products\"}\n        end tell\n        tell space \"Personal\" to focus\n      end tell\n\n      activate\n    end tell\n  '"
                   }
                 ],
-                "description": "Open https://nam-nam.ru/stolovaya-sibinformbyuro/products",
+                "description": "Open https://nam-nam.ru/stolovaya-sibinformbyuro/products in Personal",
                 "type": "basic",
                 "from": {
                   "key_code": "n",
@@ -288,10 +288,10 @@
               {
                 "to": [
                   {
-                    "shell_command": "osascript -e '\n    tell application \"Arc\"\n      if (count of windows) is 0 then\n        make new window\n      end if\n\n      tell front window\n        make new tab with properties {URL:\"http://localhost:8000/dashboard/#/\"}\n      end tell\n\n      activate\n    end tell\n  '"
+                    "shell_command": "osascript -e '\n    tell application \"Arc\"\n      if (count of windows) is 0 then\n        make new window\n      end if\n\n      tell front window\n        tell space \"rebrandy\"\n          make new tab with properties {URL:\"http://localhost:8000/dashboard/#/\"}\n        end tell\n        tell space \"rebrandy\" to focus\n      end tell\n\n      activate\n    end tell\n  '"
                   }
                 ],
-                "description": "Open http://localhost:8000/dashboard/#/",
+                "description": "Open http://localhost:8000/dashboard/#/ in rebrandy",
                 "type": "basic",
                 "from": {
                   "key_code": "v",
@@ -312,34 +312,10 @@
               {
                 "to": [
                   {
-                    "shell_command": "osascript -e '\n    tell application \"Arc\"\n      if (count of windows) is 0 then\n        make new window\n      end if\n\n      tell front window\n        make new tab with properties {URL:\"https://monkeytype.com/\"}\n      end tell\n\n      activate\n    end tell\n  '"
+                    "shell_command": "osascript -e '\n    tell application \"Arc\"\n      if (count of windows) is 0 then\n        make new window\n      end if\n\n      tell front window\n        tell space \"rebrandy\"\n          make new tab with properties {URL:\"https://console.hetzner.cloud/projects/4308753/servers\"}\n        end tell\n        tell space \"rebrandy\" to focus\n      end tell\n\n      activate\n    end tell\n  '"
                   }
                 ],
-                "description": "Open https://monkeytype.com/",
-                "type": "basic",
-                "from": {
-                  "key_code": "m",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
-                "conditions": [
-                  {
-                    "type": "variable_if",
-                    "name": "hyper_sublayer_b",
-                    "value": 1
-                  }
-                ]
-              },
-              {
-                "to": [
-                  {
-                    "shell_command": "osascript -e '\n    tell application \"Arc\"\n      if (count of windows) is 0 then\n        make new window\n      end if\n\n      tell front window\n        make new tab with properties {URL:\"https://console.hetzner.cloud/projects/4308753/servers\"}\n      end tell\n\n      activate\n    end tell\n  '"
-                  }
-                ],
-                "description": "Open https://console.hetzner.cloud/projects/4308753/servers",
+                "description": "Open https://console.hetzner.cloud/projects/4308753/servers in rebrandy",
                 "type": "basic",
                 "from": {
                   "key_code": "h",
@@ -425,10 +401,10 @@
               {
                 "to": [
                   {
-                    "shell_command": "osascript -e '\n    tell application \"Arc\"\n      if (count of windows) is 0 then\n        make new window\n      end if\n\n      tell front window\n        make new tab with properties {URL:\"http://localhost:3000\"}\n      end tell\n\n      activate\n    end tell\n  '"
+                    "shell_command": "osascript -e '\n    tell application \"Arc\"\n      if (count of windows) is 0 then\n        make new window\n      end if\n\n      tell front window\n        tell space \"rebrandy\"\n          make new tab with properties {URL:\"http://localhost:3000\"}\n        end tell\n        tell space \"rebrandy\" to focus\n      end tell\n\n      activate\n    end tell\n  '"
                   }
                 ],
-                "description": "Open http://localhost:3000",
+                "description": "Open http://localhost:3000 in rebrandy",
                 "type": "basic",
                 "from": {
                   "key_code": "3",
@@ -449,10 +425,10 @@
               {
                 "to": [
                   {
-                    "shell_command": "osascript -e '\n    tell application \"Arc\"\n      if (count of windows) is 0 then\n        make new window\n      end if\n\n      tell front window\n        make new tab with properties {URL:\"http://localhost:5173\"}\n      end tell\n\n      activate\n    end tell\n  '"
+                    "shell_command": "osascript -e '\n    tell application \"Arc\"\n      if (count of windows) is 0 then\n        make new window\n      end if\n\n      tell front window\n        tell space \"rebrandy\"\n          make new tab with properties {URL:\"http://localhost:5173\"}\n        end tell\n        tell space \"rebrandy\" to focus\n      end tell\n\n      activate\n    end tell\n  '"
                   }
                 ],
-                "description": "Open http://localhost:5173",
+                "description": "Open http://localhost:5173 in rebrandy",
                 "type": "basic",
                 "from": {
                   "key_code": "v",
@@ -586,10 +562,10 @@
               {
                 "to": [
                   {
-                    "shell_command": "open -a '/Applications/T3 Code (Alpha).app'"
+                    "shell_command": "open -a '/Applications/T3 Code (Nightly).app'"
                   }
                 ],
-                "description": "Open -a '/Applications/T3 Code (Alpha).app'",
+                "description": "Open -a '/Applications/T3 Code (Nightly).app'",
                 "type": "basic",
                 "from": {
                   "key_code": "3",
@@ -634,10 +610,10 @@
               {
                 "to": [
                   {
-                    "shell_command": "open -a '/System/Volumes/Data/Applications/Codex.app'"
+                    "shell_command": "open -a 'ChatGPT.app'"
                   }
                 ],
-                "description": "Open -a '/System/Volumes/Data/Applications/Codex.app'",
+                "description": "Open -a 'ChatGPT.app'",
                 "type": "basic",
                 "from": {
                   "key_code": "g",
@@ -730,10 +706,10 @@
               {
                 "to": [
                   {
-                    "shell_command": "open -a '/Applications/KkProxy.app'"
+                    "shell_command": "open -a '/Users/kaidstor/Applications/KkProxy.app'"
                   }
                 ],
-                "description": "Open -a '/Applications/KkProxy.app'",
+                "description": "Open -a '/Users/kaidstor/Applications/KkProxy.app'",
                 "type": "basic",
                 "from": {
                   "key_code": "k",
@@ -833,30 +809,6 @@
                 "type": "basic",
                 "from": {
                   "key_code": "d",
-                  "modifiers": {
-                    "optional": [
-                      "any"
-                    ]
-                  }
-                },
-                "conditions": [
-                  {
-                    "type": "variable_if",
-                    "name": "hyper_sublayer_o",
-                    "value": 1
-                  }
-                ]
-              },
-              {
-                "to": [
-                  {
-                    "shell_command": "open -a 'Claude.app'"
-                  }
-                ],
-                "description": "Open -a 'Claude.app'",
-                "type": "basic",
-                "from": {
-                  "key_code": "c",
                   "modifiers": {
                     "optional": [
                       "any"
