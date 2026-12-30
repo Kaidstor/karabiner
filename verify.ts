@@ -262,11 +262,23 @@ function readInfoPlistMetadata(appPath: string): {
 export function scanInstalledApps(roots: string[]): InstalledApp[] {
   const apps: InstalledApp[] = [];
   const seenPaths = new Set<string>();
+  const visitedRealDirs = new Set<string>();
 
   const walk = (dir: string, depth: number): void => {
     if (depth > MAX_APP_SCAN_DEPTH || !fs.existsSync(dir)) {
       return;
     }
+
+    let realDir: string;
+    try {
+      realDir = fs.realpathSync(dir);
+    } catch {
+      return;
+    }
+    if (visitedRealDirs.has(realDir)) {
+      return;
+    }
+    visitedRealDirs.add(realDir);
 
     let entries: fs.Dirent[];
     try {
@@ -300,8 +312,18 @@ export function scanInstalledApps(roots: string[]): InstalledApp[] {
           fullPath,
           ...meta,
         });
-      } else if (entry.isDirectory() && depth < MAX_APP_SCAN_DEPTH) {
-        walk(fullPath, depth + 1);
+      } else if (depth < MAX_APP_SCAN_DEPTH) {
+        let isSubDir = entry.isDirectory();
+        if (!isSubDir && entry.isSymbolicLink()) {
+          try {
+            isSubDir = fs.statSync(fullPath).isDirectory();
+          } catch {
+            isSubDir = false;
+          }
+        }
+        if (isSubDir) {
+          walk(fullPath, depth + 1);
+        }
       }
     }
   };
@@ -524,6 +546,10 @@ function collectShellCommands(manipulator: Record<string, unknown>): string[] {
   return commands;
 }
 
+function unescapeShellToken(value: string): string {
+  return value.replace(/\\(.)/g, "$1");
+}
+
 function extractShellAppTargets(command: string): Array<{
   kind: AppTargetKind;
   target: string;
@@ -531,28 +557,51 @@ function extractShellAppTargets(command: string): Array<{
   const found: Array<{ kind: AppTargetKind; target: string }> = [];
 
   const openAppRegex =
-    /(?:^|[;&|(\s])(?:\/usr\/bin\/)?open\b[^;&|\n]*?\s-a\s+(?:'([^']+)'|"([^"]+)"|([^\s;&|'"`]+))/g;
+    /(?:^|[;&|(\s])(?:\/usr\/bin\/)?open\b[^;&|\n]*?\s-[a-zA-Z]*a\s+(?:'([^']+)'|"((?:\\.|[^"\\])+)"|((?:\\.|[^\s;&|'"`])+))/g;
   for (const match of command.matchAll(openAppRegex)) {
-    const target = match[1] ?? match[2] ?? match[3];
-    if (target) {
-      found.push({ kind: "open_app", target: target.trim() });
+    const rawTarget =
+      match[1] ??
+      (match[2] !== undefined ? unescapeShellToken(match[2]) : undefined) ??
+      (match[3] !== undefined ? unescapeShellToken(match[3]) : undefined);
+    if (rawTarget) {
+      found.push({ kind: "open_app", target: rawTarget.trim() });
     }
   }
 
   const openBundleRegex =
-    /(?:^|[;&|(\s])(?:\/usr\/bin\/)?open\b[^;&|\n]*?\s-b\s+(?:'([^']+)'|"([^"]+)"|([^\s;&|'"`]+))/g;
+    /(?:^|[;&|(\s])(?:\/usr\/bin\/)?open\b[^;&|\n]*?\s-[a-zA-Z]*b\s+(?:'([^']+)'|"((?:\\.|[^"\\])+)"|((?:\\.|[^\s;&|'"`])+))/g;
   for (const match of command.matchAll(openBundleRegex)) {
-    const target = match[1] ?? match[2] ?? match[3];
-    if (target) {
-      found.push({ kind: "open_bundle", target: target.trim() });
+    const rawTarget =
+      match[1] ??
+      (match[2] !== undefined ? unescapeShellToken(match[2]) : undefined) ??
+      (match[3] !== undefined ? unescapeShellToken(match[3]) : undefined);
+    if (rawTarget) {
+      found.push({ kind: "open_bundle", target: rawTarget.trim() });
     }
   }
 
-  const appleScriptRegex = /\btell\s+application\s+"([^"]+)"/gi;
-  for (const match of command.matchAll(appleScriptRegex)) {
-    const target = match[1];
-    if (target) {
-      found.push({ kind: "applescript_app", target: target.trim() });
+  // Handle both unescaped "..." and shell-escaped \"...\" without consuming the closing \"
+  const appleScriptBundleRegex =
+    /\btell\s+application\s+id\s+(?:\\"((?:\\[^"]|[^"\\])+)\\"|"(?:((?:\\.|[^"\\])+))")/gi;
+  for (const match of command.matchAll(appleScriptBundleRegex)) {
+    const rawTarget = match[1] ?? match[2];
+    if (rawTarget) {
+      found.push({
+        kind: "open_bundle",
+        target: unescapeShellToken(rawTarget).trim(),
+      });
+    }
+  }
+
+  const appleScriptAppRegex =
+    /\btell\s+application\s+(?:\\"((?:\\[^"]|[^"\\])+)\\"|"(?:((?:\\.|[^"\\])+))")/gi;
+  for (const match of command.matchAll(appleScriptAppRegex)) {
+    const rawTarget = match[1] ?? match[2];
+    if (rawTarget) {
+      found.push({
+        kind: "applescript_app",
+        target: unescapeShellToken(rawTarget).trim(),
+      });
     }
   }
 
@@ -593,14 +642,14 @@ function extractShellMachineSpecific(
     }
   }
 
-  const urlRegex = /\b([a-zA-Z][a-zA-Z0-9+.-]*):\/\/[^\s'"`})$]+/g;
+  const urlRegex = /\b([a-zA-Z][a-zA-Z0-9+.-]*):\/\/[^\s'"`})$;|\n]+/g;
   for (const match of command.matchAll(urlRegex)) {
     const rawUrl = match[0];
     const scheme = match[1]?.toLowerCase() ?? "";
     if (!rawUrl || !scheme) {
       continue;
     }
-    const fullUrl = rawUrl.replace(/[?&][^=&]*=$/, "");
+    const fullUrl = rawUrl.replace(/&+$/, "").replace(/[?&][^=&]*=$/, "");
 
     if (scheme !== "http" && scheme !== "https") {
       items.push({
@@ -639,6 +688,19 @@ function extractShellMachineSpecific(
   return items;
 }
 
+function expandHomePath(rawPath: string): string {
+  if (rawPath.startsWith("~/")) {
+    return path.join(os.homedir(), rawPath.slice(2));
+  }
+  if (rawPath.startsWith("$HOME/")) {
+    return path.join(os.homedir(), rawPath.slice("$HOME/".length));
+  }
+  if (rawPath.startsWith("${HOME}/")) {
+    return path.join(os.homedir(), rawPath.slice("${HOME}/".length));
+  }
+  return rawPath;
+}
+
 function normalizeAppFilename(rawTarget: string): string {
   const trimmed = rawTarget.replace(/\/+$/, "");
   return trimmed.toLowerCase().endsWith(".app") ? trimmed : `${trimmed}.app`;
@@ -670,6 +732,12 @@ function mapAbsoluteAppPathToCustomRoots(
     }
   }
   if (!relativeInsideApps) {
+    const homeAppsPrefix = `${path.join(os.homedir(), "Applications")}${path.sep}`;
+    if (normalizedTarget.startsWith(homeAppsPrefix)) {
+      relativeInsideApps = normalizedTarget.slice(homeAppsPrefix.length);
+    }
+  }
+  if (!relativeInsideApps) {
     const userAppsMatch = normalizedTarget.match(
       /^\/Users\/[^/]+\/Applications\/(.+)$/,
     );
@@ -695,7 +763,7 @@ function resolveAppTarget(
   appsRoots: string[],
 ): { status: "installed" | "missing"; resolvedPaths: string[]; hint?: string } {
   if (kind === "open_app" || kind === "applescript_app") {
-    const trimmed = target.replace(/\/+$/, "");
+    const trimmed = expandHomePath(target.replace(/\/+$/, ""));
     if (trimmed.startsWith("/")) {
       const normalizedPath = normalizeAppFilename(trimmed);
       if (customAppsRoots) {
@@ -817,11 +885,16 @@ function detectConflictKind(
   ) {
     return "duplicate";
   }
-  if (
-    isSubset(first.mandatory, second.mandatory) &&
-    (first.optional.includes("any") ||
-      first.mandatory.length === second.mandatory.length)
-  ) {
+  const extraMandatory = second.mandatory.filter(
+    (m) => !first.mandatory.includes(m),
+  );
+  const firstAllowed = new Set([...first.mandatory, ...first.optional]);
+  const firstCoversSecond =
+    first.optional.includes("any") ||
+    (!second.optional.includes("any") &&
+      extraMandatory.every((m) => first.optional.includes(m)) &&
+      second.optional.every((m) => firstAllowed.has(m)));
+  if (isSubset(first.mandatory, second.mandatory) && firstCoversSecond) {
     return "shadowed";
   }
   return null;
@@ -1295,8 +1368,9 @@ export function verifyKarabinerConfig(
   }
 
   // Optional drift check vs generated config (in-memory only)
-  const drift: DriftResult = { checked: checkDrift, inSync: true };
-  if (checkDrift && options.expectedConfig !== undefined) {
+  const driftChecked = checkDrift && options.expectedConfig !== undefined;
+  const drift: DriftResult = { checked: driftChecked, inSync: true };
+  if (driftChecked) {
     const actualJson = JSON.stringify(rawConfig, null, 2);
     const expectedJson = JSON.stringify(options.expectedConfig, null, 2);
     if (actualJson !== expectedJson) {
@@ -1332,7 +1406,7 @@ export function verifyKarabinerConfig(
       appsRoots,
       allowMissingApps,
       strictSync,
-      checkDrift,
+      checkDrift: driftChecked,
     },
     summary: {
       profiles: profilesCount,

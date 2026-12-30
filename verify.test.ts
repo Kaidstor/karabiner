@@ -7,6 +7,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import {
   formatHumanReport,
   parseCliArgs,
+  scanInstalledApps,
   verifyKarabinerConfig,
   verifyKarabinerFile,
 } from "./verify";
@@ -558,6 +559,13 @@ describe("karabiner shortcut verification", () => {
     expect(syncedReport.ok).toBe(true);
     expect(syncedReport.summary.driftDetected).toBe(false);
 
+    const uncheckedDriftReport = verifyKarabinerConfig(expected, {
+      offline: true,
+      checkDrift: true,
+    });
+    expect(uncheckedDriftReport.drift.checked).toBe(false);
+    expect(uncheckedDriftReport.mode.checkDrift).toBe(false);
+
     const parsed = parseCliArgs(
       [
         "--config",
@@ -580,5 +588,187 @@ describe("karabiner shortcut verification", () => {
 
     const badArgs = parseCliArgs(["--unknown-flag"], "/repo/karabiner.json");
     expect(badArgs.error).toContain("Unknown option");
+  });
+
+  test("evaluates modifier subset coverage accurately for shadowed vs non-shadowed bindings", () => {
+    const report = verifyKarabinerConfig(
+      {
+        profiles: [
+          {
+            name: "Default",
+            complex_modifications: {
+              rules: [
+                {
+                  description: "Modifier coverage",
+                  manipulators: [
+                    // Narrower optional does NOT shadow wider optional
+                    {
+                      type: "basic",
+                      description: "Cmd+a only",
+                      from: {
+                        key_code: "a",
+                        modifiers: { mandatory: ["left_command"] },
+                      },
+                      to: [{ key_code: "escape" }],
+                    },
+                    {
+                      type: "basic",
+                      description: "Cmd+a optional Shift",
+                      from: {
+                        key_code: "a",
+                        modifiers: {
+                          mandatory: ["left_command"],
+                          optional: ["left_shift"],
+                        },
+                      },
+                      to: [{ key_code: "tab" }],
+                    },
+                    // Optional Shift DOES shadow mandatory Cmd+Shift
+                    {
+                      type: "basic",
+                      description: "Cmd+b optional Shift",
+                      from: {
+                        key_code: "b",
+                        modifiers: {
+                          mandatory: ["left_command"],
+                          optional: ["left_shift"],
+                        },
+                      },
+                      to: [{ key_code: "escape" }],
+                    },
+                    {
+                      type: "basic",
+                      description: "Cmd+Shift+b",
+                      from: {
+                        key_code: "b",
+                        modifiers: {
+                          mandatory: ["left_command", "left_shift"],
+                        },
+                      },
+                      to: [{ key_code: "tab" }],
+                    },
+                  ],
+                },
+              ],
+            },
+          },
+        ],
+      },
+      { offline: true },
+    );
+
+    expect(report.conflicts).toHaveLength(1);
+    expect(report.conflicts[0]?.kind).toBe("shadowed");
+    expect(report.conflicts[0]?.trigger).toBe("left_command+left_shift+b");
+  });
+
+  test("parses combined open flags, escaped paths/AppleScript quotes, tilde paths, and shell-delimited URLs", () => {
+    const appsRoot = makeTempDir("karabiner-shell-");
+    createFakeApp(appsRoot, "Ghostty.app", {
+      bundleId: "com.mitchellh.ghostty",
+    });
+    createFakeApp(appsRoot, "Google Chrome.app", {
+      bundleId: "com.google.Chrome",
+    });
+    createFakeApp(appsRoot, "Zed.app", {
+      bundleId: "dev.zed.Zed",
+    });
+    createFakeApp(appsRoot, "KkProxy.app", {
+      bundleId: "ru.kaidstor.kkproxy",
+    });
+
+    const report = verifyKarabinerConfig(
+      {
+        profiles: [
+          {
+            name: "Default",
+            complex_modifications: {
+              rules: [
+                {
+                  description: "Shell edge cases",
+                  manipulators: [
+                    {
+                      type: "basic",
+                      from: { key_code: "1" },
+                      to: [
+                        { shell_command: "open -na Ghostty" },
+                        { shell_command: "open -nb dev.zed.Zed" },
+                        {
+                          shell_command:
+                            "open -a /Applications/Google\\ Chrome.app",
+                        },
+                        {
+                          shell_command:
+                            'osascript -e "tell application \\"Ghostty\\" to activate"',
+                        },
+                        {
+                          shell_command:
+                            'osascript -e "tell application id \\"dev.zed.Zed\\" to activate"',
+                        },
+                        {
+                          shell_command: "open -a '~/Applications/KkProxy.app'",
+                        },
+                        {
+                          shell_command:
+                            'open -a "$HOME/Applications/KkProxy.app"',
+                        },
+                        {
+                          shell_command:
+                            "open http://localhost:3000?a=1&b=2&& echo done; open raycast://foo|cat",
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          },
+        ],
+      },
+      { appsRoots: [appsRoot] },
+    );
+
+    expect(report.ok).toBe(true);
+    expect(report.summary.appsMissing).toBe(0);
+    const installedSet = new Set(
+      report.appTargets
+        .filter((t) => t.status === "installed")
+        .map((t) => `${t.kind}:${t.target}`),
+    );
+    expect(installedSet.has("open_app:Ghostty")).toBe(true);
+    expect(installedSet.has("open_bundle:dev.zed.Zed")).toBe(true);
+    expect(installedSet.has("open_app:/Applications/Google Chrome.app")).toBe(
+      true,
+    );
+    expect(installedSet.has("applescript_app:Ghostty")).toBe(true);
+    expect(installedSet.has("open_app:~/Applications/KkProxy.app")).toBe(true);
+    expect(installedSet.has("open_app:$HOME/Applications/KkProxy.app")).toBe(
+      true,
+    );
+
+    const localUrl = report.machineSpecific.find((m) => m.kind === "local_url");
+    expect(localUrl?.value).toBe("http://localhost:3000?a=1&b=2");
+    const customScheme = report.machineSpecific.find(
+      (m) => m.kind === "custom_scheme",
+    );
+    expect(customScheme?.value).toBe("raycast://foo");
+    expect(report.machineSpecific.some((m) => m.kind === "user_path")).toBe(
+      false,
+    );
+  });
+
+  test("follows symlinked app subdirectories while guarding against symlink cycles", () => {
+    const appsRoot = makeTempDir("karabiner-symlink-root-");
+    const externalSubdir = makeTempDir("karabiner-symlink-ext-");
+    createFakeApp(externalSubdir, "Linked.app", {
+      bundleId: "com.example.linked",
+    });
+
+    fs.symlinkSync(externalSubdir, path.join(appsRoot, "LinkedGroup"));
+    fs.symlinkSync(appsRoot, path.join(appsRoot, "SelfLoop"));
+
+    const discovered = scanInstalledApps([appsRoot]);
+    expect(discovered.map((app) => app.appName)).toEqual(["Linked.app"]);
+    expect(discovered[0]?.bundleId).toBe("com.example.linked");
   });
 });
