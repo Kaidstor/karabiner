@@ -23,6 +23,8 @@
   },
   "scripts": {
     "build": "bun run index.ts",
+    "verify": "bun run verify.ts",
+    "test": "bun test",
     "watch": "nodemon --exec bun run build -e ts"
   }
 }
