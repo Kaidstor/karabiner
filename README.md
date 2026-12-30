@@ -27,3 +27,15 @@ You probably don't want to use my exact configuration, as it's optimized for my 
 
 # Перезапуск после билда 
 launchctl kickstart -k gui/$(id -u)/org.pqrs.service.agent.karabiner_console_user_server
+
+## Verification & Cross-Machine Sync
+
+Run the read-only verifier after replacing applications or syncing this repository to another Mac (never modifies `~/.config/karabiner` or restarts Karabiner):
+
+```bash
+bun run verify
+bun run verify -- --json
+bun run verify -- --offline
+```
+
+See [docs/verification.md](docs/verification.md) for the full post-app-replacement and cross-machine sync checklist.

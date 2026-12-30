@@ -153,24 +153,29 @@ const rules: KarabinerRules[] = [
   }),
 ];
 
-fs.writeFileSync(
-  "karabiner.json",
-  JSON.stringify(
-    {
-      global: {
-        show_in_menu_bar: false,
-      },
-      profiles: [
-        {
-          name: "Default",
-          complex_modifications: {
-            rules,
-          },
-          ...custom,
-        },
-      ],
+export function buildKarabinerConfig(): {
+  global: { show_in_menu_bar: boolean };
+  profiles: Array<Record<string, unknown>>;
+} {
+  return {
+    global: {
+      show_in_menu_bar: false,
     },
-    null,
-    2,
-  ),
-);
+    profiles: [
+      {
+        name: "Default",
+        complex_modifications: {
+          rules,
+        },
+        ...custom,
+      },
+    ],
+  };
+}
+
+if (import.meta.main) {
+  fs.writeFileSync(
+    "karabiner.json",
+    JSON.stringify(buildKarabinerConfig(), null, 2),
+  );
+}
